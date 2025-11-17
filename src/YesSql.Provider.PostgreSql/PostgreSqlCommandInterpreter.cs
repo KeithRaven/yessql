@@ -1,5 +1,4 @@
 using System;
-using System.Data;
 using System.Text;
 using YesSql.Sql;
 using YesSql.Sql.Schema;
@@ -20,7 +19,7 @@ namespace YesSql.Provider.PostgreSql
 
             var dbType = _dialect.ToDbType(command.DbType);
 
-            if (dbType != DbType.Object)
+            if (dbType != DbTypeExtended.Object)
             {
                 builder
                     .Append("type ")

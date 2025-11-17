@@ -56,6 +56,8 @@ namespace YesSql
 
             // Databases that don't support TimeSpan natively will store these in int columns as ticks.
             SqlMapper.AddTypeHandler(new TimeSpanHandler());
+
+            SqlMapper.AddTypeHandler(new PointHandler());
         }
 
         private Store()

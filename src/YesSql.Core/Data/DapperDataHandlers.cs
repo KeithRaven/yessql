@@ -1,4 +1,6 @@
 using Dapper;
+using NetTopologySuite;
+using NetTopologySuite.Geometries;
 using System;
 using System.Data;
 
@@ -75,6 +77,24 @@ namespace YesSql.Data
 
                 default:
                     return TimeSpan.Zero;
+            }
+        }
+    }
+
+    class PointHandler : DapperTypeHandler<Point>
+    {
+
+        public override Point Parse(object value)
+        {
+
+            switch (value)
+            {
+                case null:
+                    return Point.Empty;
+                //this probably shouldn't be the default but need to see how this can be matched without referencing ms sequel server types
+                default:
+                    var reader = new NetTopologySuite.IO.WKTReader();
+                    return reader.Read(value.ToString()) as Point;
             }
         }
     }

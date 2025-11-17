@@ -1,6 +1,7 @@
+using NetTopologySuite.Geometries;
+using NetTopologySuite.IO;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using YesSql.Sql;
 
@@ -8,77 +9,81 @@ namespace YesSql.Provider.SqlServer
 {
     public class SqlServerDialect : BaseDialect
     {
-        private static readonly Dictionary<DbType, string> _columnTypes = new()
+        private static readonly Dictionary<DbTypeExtended, string> _columnTypes = new()
         {
-            {DbType.Guid, "UNIQUEIDENTIFIER"},
-            {DbType.Binary, "VARBINARY(8000)"},
-            {DbType.Time, "DATETIME"},
-            {DbType.Date, "DATETIME"},
-            {DbType.DateTime, "DATETIME" },
-            {DbType.DateTime2, "DATETIME2" },
-            {DbType.DateTimeOffset, "DATETIMEOFFSET" },
-            {DbType.Boolean, "BIT"},
-            {DbType.Byte, "TINYINT"},
-            {DbType.SByte, "SMALLINT"},
-            {DbType.Currency, "MONEY"},
-            {DbType.Decimal, "DECIMAL({0},{1})"},
-            {DbType.Double, "FLOAT(53)"},
-            {DbType.Int16, "SMALLINT"},
-            {DbType.UInt16, "SMALLINT"},
-            {DbType.Int32, "INT"},
-            {DbType.UInt32, "BIGINT"},
-            {DbType.Int64, "BIGINT"},
-            {DbType.UInt64, "NUMERIC(20)"},
-            {DbType.Single, "REAL"},
-            {DbType.AnsiStringFixedLength, "CHAR(1)"},
-            {DbType.AnsiString, "VARCHAR(255)"},
-            {DbType.StringFixedLength, "NCHAR(1)"},
-            {DbType.String, "NVARCHAR(255)"},
+            {DbTypeExtended.Guid, "UNIQUEIDENTIFIER"},
+            {DbTypeExtended.Binary, "VARBINARY(8000)"},
+            {DbTypeExtended.Time, "DATETIME"},
+            {DbTypeExtended.Date, "DATETIME"},
+            {DbTypeExtended.DateTime, "DATETIME" },
+            {DbTypeExtended.DateTime2, "DATETIME2" },
+            {DbTypeExtended.DateTimeOffset, "DATETIMEOFFSET" },
+            {DbTypeExtended.Boolean, "BIT"},
+            {DbTypeExtended.Byte, "TINYINT"},
+            {DbTypeExtended.SByte, "SMALLINT"},
+            {DbTypeExtended.Currency, "MONEY"},
+            {DbTypeExtended.Decimal, "DECIMAL({0},{1})"},
+            {DbTypeExtended.Double, "FLOAT(53)"},
+            {DbTypeExtended.Int16, "SMALLINT"},
+            {DbTypeExtended.UInt16, "SMALLINT"},
+            {DbTypeExtended.Int32, "INT"},
+            {DbTypeExtended.UInt32, "BIGINT"},
+            {DbTypeExtended.Int64, "BIGINT"},
+            {DbTypeExtended.UInt64, "NUMERIC(20)"},
+            {DbTypeExtended.Single, "REAL"},
+            {DbTypeExtended.AnsiStringFixedLength, "CHAR(1)"},
+            {DbTypeExtended.AnsiString, "VARCHAR(255)"},
+            {DbTypeExtended.StringFixedLength, "NCHAR(1)"},
+            {DbTypeExtended.String, "NVARCHAR(255)"},
+            {DbTypeExtended.Geography, "GEOGRAPHY"}
         };
 
         static SqlServerDialect()
         {
-            _propertyTypes = new Dictionary<Type, DbType>()
+            _propertyTypes = new Dictionary<Type, DbTypeExtended>()
             {
-                { typeof(object), DbType.Binary },
-                { typeof(byte[]), DbType.Binary },
-                { typeof(string), DbType.String },
-                { typeof(char), DbType.StringFixedLength },
-                { typeof(bool), DbType.Boolean },
-                { typeof(byte), DbType.Byte },
-                { typeof(sbyte), DbType.SByte }, // not supported
-                { typeof(short), DbType.Int16 },
-                { typeof(ushort), DbType.UInt16 }, // not supported
-                { typeof(int), DbType.Int32 },
-                { typeof(uint), DbType.UInt32 },
-                { typeof(long), DbType.Int64 },
-                { typeof(ulong), DbType.UInt64 },
-                { typeof(float), DbType.Single },
-                { typeof(double), DbType.Double },
-                { typeof(decimal), DbType.Decimal },
-                { typeof(DateTime), DbType.DateTime },
-                { typeof(DateTimeOffset), DbType.DateTimeOffset },
-                { typeof(Guid), DbType.Guid },
-                { typeof(TimeSpan), DbType.Int64 },
+                { typeof(object), DbTypeExtended.Binary },
+                { typeof(byte[]), DbTypeExtended.Binary },
+                { typeof(string), DbTypeExtended.String },
+                { typeof(char), DbTypeExtended.StringFixedLength },
+                { typeof(bool), DbTypeExtended.Boolean },
+                { typeof(byte), DbTypeExtended.Byte },
+                { typeof(sbyte), DbTypeExtended.SByte }, // not supported
+                { typeof(short), DbTypeExtended.Int16 },
+                { typeof(ushort), DbTypeExtended.UInt16 }, // not supported
+                { typeof(int), DbTypeExtended.Int32 },
+                { typeof(uint), DbTypeExtended.UInt32 },
+                { typeof(long), DbTypeExtended.Int64 },
+                { typeof(ulong), DbTypeExtended.UInt64 },
+                { typeof(float), DbTypeExtended.Single },
+                { typeof(double), DbTypeExtended.Double },
+                { typeof(decimal), DbTypeExtended.Decimal },
+                { typeof(DateTime), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid), DbTypeExtended.Guid },
+                { typeof(TimeSpan), DbTypeExtended.Int64 },
+                { typeof(NetTopologySuite.Geometries.Point), DbTypeExtended.Geography },
+                { typeof(NetTopologySuite.Geometries.Polygon), DbTypeExtended.Geography },
+
 
                 // Nullable types to prevent extra reflection on common ones
-                { typeof(char?), DbType.StringFixedLength },
-                { typeof(bool?), DbType.Boolean },
-                { typeof(byte?), DbType.Byte },
-                { typeof(sbyte?), DbType.Int16 },
-                { typeof(short?), DbType.Int16 },
-                { typeof(ushort?), DbType.UInt16 },
-                { typeof(int?), DbType.Int32 },
-                { typeof(uint?), DbType.UInt32 },
-                { typeof(long?), DbType.Int64 },
-                { typeof(ulong?), DbType.UInt64 },
-                { typeof(float?), DbType.Single },
-                { typeof(double?), DbType.Double },
-                { typeof(decimal?), DbType.Decimal },
-                { typeof(DateTime?), DbType.DateTime },
-                { typeof(DateTimeOffset?), DbType.DateTimeOffset },
-                { typeof(Guid?), DbType.Guid },
-                { typeof(TimeSpan?), DbType.Int64 } // Mapping TimeSpan to Ticks
+                { typeof(char?), DbTypeExtended.StringFixedLength },
+                { typeof(bool?), DbTypeExtended.Boolean },
+                { typeof(byte?), DbTypeExtended.Byte },
+                { typeof(sbyte?), DbTypeExtended.Int16 },
+                { typeof(short?), DbTypeExtended.Int16 },
+                { typeof(ushort?), DbTypeExtended.UInt16 },
+                { typeof(int?), DbTypeExtended.Int32 },
+                { typeof(uint?), DbTypeExtended.UInt32 },
+                { typeof(long?), DbTypeExtended.Int64 },
+                { typeof(ulong?), DbTypeExtended.UInt64 },
+                { typeof(float?), DbTypeExtended.Single },
+                { typeof(double?), DbTypeExtended.Double },
+                { typeof(decimal?), DbTypeExtended.Decimal },
+                { typeof(DateTime?), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset?), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid?), DbTypeExtended.Guid },
+                { typeof(TimeSpan?), DbTypeExtended.Int64 } // Mapping TimeSpan to Ticks
             };
         }
 
@@ -91,6 +96,7 @@ namespace YesSql.Provider.SqlServer
             Methods.Add("hour", new TemplateFunction("datepart(hour, {0})"));
             Methods.Add("now", new TemplateFunction("getUtcDate()"));
 
+            AddTypeHandler<Point, string>(x => new WKTWriter().Write(x));
             // These are not necessary since SQL Server 2008 
             //Methods.Add("day", new TemplateFunction("datepart(day, {0})"));
             //Methods.Add("month", new TemplateFunction("datepart(month, {0})"));
@@ -106,50 +112,50 @@ namespace YesSql.Provider.SqlServer
         public override byte DefaultDecimalPrecision => 19;
         public override byte DefaultDecimalScale => 5;
 
-        public override string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale)
+        public override string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale)
         {
             if (length.HasValue)
             {
                 if (length.Value > 4000)
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         return "NVARCHAR(max)";
                     }
 
-                    if (dbType == DbType.AnsiString || dbType == DbType.AnsiStringFixedLength)
+                    if (dbType == DbTypeExtended.AnsiString || dbType == DbTypeExtended.AnsiStringFixedLength)
                     {
                         return "VARCHAR(max)";
                     }
 
-                    if (dbType == DbType.Binary)
+                    if (dbType == DbTypeExtended.Binary)
                     {
                         return "VARBINARY(max)";
                     }
                 }
                 else
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         return $"NVARCHAR({length})";
                     }
 
-                    if (dbType == DbType.AnsiString)
+                    if (dbType == DbTypeExtended.AnsiString)
                     {
                         return $"VARCHAR({length})";
                     }
 
-                    if (dbType == DbType.StringFixedLength)
+                    if (dbType == DbTypeExtended.StringFixedLength)
                     {
                         return $"NCHAR({length})";
                     }
 
-                    if (dbType == DbType.AnsiStringFixedLength)
+                    if (dbType == DbTypeExtended.AnsiStringFixedLength)
                     {
                         return $"CHAR({length})";
                     }
 
-                    if (dbType == DbType.Binary)
+                    if (dbType == DbTypeExtended.Binary)
                     {
                         return $"VARBINARY({length})";
                     }
@@ -158,7 +164,7 @@ namespace YesSql.Provider.SqlServer
 
             if (_columnTypes.TryGetValue(dbType, out var value))
             {
-                if (dbType == DbType.Decimal)
+                if (dbType == DbTypeExtended.Decimal)
                 {
                     value = string.Format(value, precision ?? DefaultDecimalPrecision, scale ?? DefaultDecimalScale);
                 }
@@ -237,7 +243,7 @@ namespace YesSql.Provider.SqlServer
         {
             return "N" + SingleQuoteString + value.Replace(SingleQuoteString, DoubleSingleQuoteString) + SingleQuoteString;
         }
-        
+
         public override string GetSqlValue(object value)
         {
             if (value == null)

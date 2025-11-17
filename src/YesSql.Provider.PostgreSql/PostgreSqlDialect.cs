@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using YesSql.Sql;
 using YesSql.Utils;
@@ -9,77 +8,77 @@ namespace YesSql.Provider.PostgreSql
 {
     public sealed class PostgreSqlDialect : BaseDialect
     {
-        private static readonly Dictionary<DbType, string> _columnTypes = new Dictionary<DbType, string>
+        private static readonly Dictionary<DbTypeExtended, string> _columnTypes = new Dictionary<DbTypeExtended, string>
         {
-            {DbType.Guid, "uuid"},
-            {DbType.Binary, "bytea"},
-            {DbType.Date, "date"},
-            {DbType.Time, "time"},
-            {DbType.DateTime, "timestamp" },
-            {DbType.DateTime2, "timestamp" },
-            {DbType.DateTimeOffset, "timestamptz" },
-            {DbType.Boolean, "boolean"},
-            {DbType.Byte, "int2"},
-            {DbType.SByte, "int2"},
-            {DbType.Decimal, "decimal({0}, {1})"},
-            {DbType.Single, "float4"},
-            {DbType.Double, "float8"},
-            {DbType.Int16, "int2"},
-            {DbType.Int32, "int4"},
-            {DbType.Int64, "int8"},
-            {DbType.UInt16, "int2"},
-            {DbType.UInt32, "int4"},
-            {DbType.UInt64, "int8"},
-            {DbType.AnsiStringFixedLength, "char(1)"},
-            {DbType.AnsiString, "varchar(255)"},
-            {DbType.StringFixedLength, "char(1)"},
-            {DbType.String, "varchar(255)"},
-            {DbType.Currency, "decimal(16,4)"}
+            {DbTypeExtended.Guid, "uuid"},
+            {DbTypeExtended.Binary, "bytea"},
+            {DbTypeExtended.Date, "date"},
+            {DbTypeExtended.Time, "time"},
+            {DbTypeExtended.DateTime, "timestamp" },
+            {DbTypeExtended.DateTime2, "timestamp" },
+            {DbTypeExtended.DateTimeOffset, "timestamptz" },
+            {DbTypeExtended.Boolean, "boolean"},
+            {DbTypeExtended.Byte, "int2"},
+            {DbTypeExtended.SByte, "int2"},
+            {DbTypeExtended.Decimal, "decimal({0}, {1})"},
+            {DbTypeExtended.Single, "float4"},
+            {DbTypeExtended.Double, "float8"},
+            {DbTypeExtended.Int16, "int2"},
+            {DbTypeExtended.Int32, "int4"},
+            {DbTypeExtended.Int64, "int8"},
+            {DbTypeExtended.UInt16, "int2"},
+            {DbTypeExtended.UInt32, "int4"},
+            {DbTypeExtended.UInt64, "int8"},
+            {DbTypeExtended.AnsiStringFixedLength, "char(1)"},
+            {DbTypeExtended.AnsiString, "varchar(255)"},
+            {DbTypeExtended.StringFixedLength, "char(1)"},
+            {DbTypeExtended.String, "varchar(255)"},
+            {DbTypeExtended.Currency, "decimal(16,4)"}
         };
 
         static PostgreSqlDialect()
         {
-            _propertyTypes = new Dictionary<Type, DbType>()
+            _propertyTypes = new Dictionary<Type, DbTypeExtended>()
             {
-                { typeof(object), DbType.Binary },
-                { typeof(byte[]), DbType.Binary },
-                { typeof(string), DbType.String },
-                { typeof(char), DbType.StringFixedLength },
-                { typeof(bool), DbType.Boolean },
-                { typeof(byte), DbType.Byte },
-                { typeof(sbyte), DbType.SByte }, // not supported
-                { typeof(short), DbType.Int16 },
-                { typeof(ushort), DbType.UInt16 }, // not supported
-                { typeof(int), DbType.Int32 },
-                { typeof(uint), DbType.UInt32 },
-                { typeof(long), DbType.Int64 },
-                { typeof(ulong), DbType.UInt64 },
-                { typeof(float), DbType.Single },
-                { typeof(double), DbType.Double },
-                { typeof(decimal), DbType.Decimal },
-                { typeof(DateTime), DbType.DateTime },
-                { typeof(DateTimeOffset), DbType.DateTimeOffset },
-                { typeof(Guid), DbType.Guid },
-                { typeof(TimeSpan), DbType.Int64 }, // stored as ticks
+                { typeof(object), DbTypeExtended.Binary },
+                { typeof(byte[]), DbTypeExtended.Binary },
+                { typeof(string), DbTypeExtended.String },
+                { typeof(char), DbTypeExtended.StringFixedLength },
+                { typeof(bool), DbTypeExtended.Boolean },
+                { typeof(byte), DbTypeExtended.Byte },
+                { typeof(sbyte), DbTypeExtended.SByte }, // not supported
+                { typeof(short), DbTypeExtended.Int16 },
+                { typeof(ushort), DbTypeExtended.UInt16 }, // not supported
+                { typeof(int), DbTypeExtended.Int32 },
+                { typeof(uint), DbTypeExtended.UInt32 },
+                { typeof(long), DbTypeExtended.Int64 },
+                { typeof(ulong), DbTypeExtended.UInt64 },
+                { typeof(float), DbTypeExtended.Single },
+                { typeof(double), DbTypeExtended.Double },
+                { typeof(decimal), DbTypeExtended.Decimal },
+                { typeof(DateTime), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid), DbTypeExtended.Guid },
+                { typeof(TimeSpan), DbTypeExtended.Int64 }, // stored as ticks
 
                 // Nullable types to prevent extra reflection on common ones
-                { typeof(char?), DbType.StringFixedLength },
-                { typeof(bool?), DbType.Boolean },
-                { typeof(byte?), DbType.Byte },
-                { typeof(sbyte?), DbType.Int16 },
-                { typeof(short?), DbType.Int16 },
-                { typeof(ushort?), DbType.UInt16 },
-                { typeof(int?), DbType.Int32 },
-                { typeof(uint?), DbType.UInt32 },
-                { typeof(long?), DbType.Int64 },
-                { typeof(ulong?), DbType.UInt64 },
-                { typeof(float?), DbType.Single },
-                { typeof(double?), DbType.Double },
-                { typeof(decimal?), DbType.Decimal },
-                { typeof(DateTime?), DbType.DateTime },
-                { typeof(DateTimeOffset?), DbType.DateTimeOffset },
-                { typeof(Guid?), DbType.Guid },
-                { typeof(TimeSpan?), DbType.Int64 }
+                { typeof(char?), DbTypeExtended.StringFixedLength },
+                { typeof(bool?), DbTypeExtended.Boolean },
+                { typeof(byte?), DbTypeExtended.Byte },
+                { typeof(sbyte?), DbTypeExtended.Int16 },
+                { typeof(short?), DbTypeExtended.Int16 },
+                { typeof(ushort?), DbTypeExtended.UInt16 },
+                { typeof(int?), DbTypeExtended.Int32 },
+                { typeof(uint?), DbTypeExtended.UInt32 },
+                { typeof(long?), DbTypeExtended.Int64 },
+                { typeof(ulong?), DbTypeExtended.UInt64 },
+                { typeof(float?), DbTypeExtended.Single },
+                { typeof(double?), DbTypeExtended.Double },
+                { typeof(decimal?), DbTypeExtended.Decimal },
+                { typeof(DateTime?), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset?), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid?), DbTypeExtended.Guid },
+                { typeof(TimeSpan?), DbTypeExtended.Int64 }
             };
         }
 
@@ -114,30 +113,30 @@ namespace YesSql.Provider.PostgreSql
         public override string RandomOrderByClause => "random()";
         public override bool SupportsIfExistsBeforeTableName => true;
         public override bool PrefixIndex => true;
-        public override string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale)
+        public override string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale)
         {
             if (length.HasValue)
             {
                 if (length.Value > 4000)
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         return "text";
                     }
 
-                    if (dbType == DbType.AnsiString)
+                    if (dbType == DbTypeExtended.AnsiString)
                     {
                         return "text";
                     }
                 }
                 else
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         return "varchar(" + length + ")";
                     }
 
-                    if (dbType == DbType.AnsiString)
+                    if (dbType == DbTypeExtended.AnsiString)
                     {
                         return "varchar(" + length + ")";
                     }
@@ -146,7 +145,7 @@ namespace YesSql.Provider.PostgreSql
 
             if (_columnTypes.TryGetValue(dbType, out string value))
             {
-                if (dbType == DbType.Decimal)
+                if (dbType == DbTypeExtended.Decimal)
                 {
                     value = string.Format(value, precision ?? DefaultDecimalPrecision, scale ?? DefaultDecimalScale);
                 }
@@ -168,7 +167,7 @@ namespace YesSql.Provider.PostgreSql
 
             return name;
         }
-        
+
         public override string FormatIndexName(string name)
         {
             // https://www.postgresql.org/docs/current/sql-syntax-lexical.html#SQL-SYNTAX-IDENTIFIERS
@@ -179,7 +178,7 @@ namespace YesSql.Provider.PostgreSql
             }
 
             return name;
-        }  
+        }
         public override string GetDropForeignKeyConstraintString(string name)
         {
             return " drop foreign key " + name;

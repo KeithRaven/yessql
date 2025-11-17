@@ -1,6 +1,7 @@
+using NetTopologySuite.Geometries;
+using NetTopologySuite.IO;
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using System.Text;
 using YesSql.Sql;
@@ -14,11 +15,11 @@ namespace YesSql.Provider
     {
         public readonly Dictionary<string, ISqlFunction> Methods = new(StringComparer.OrdinalIgnoreCase);
 
-        protected static Dictionary<Type, DbType> _propertyTypes;
+        protected static Dictionary<Type, DbTypeExtended> _propertyTypes;
 
-        public DbType ToDbType(Type type)
+        public DbTypeExtended ToDbType(Type type)
         {
-            DbType dbType;
+            DbTypeExtended dbType;
 
             if (_propertyTypes.TryGetValue(type, out dbType))
             {
@@ -27,7 +28,7 @@ namespace YesSql.Provider
 
             if (type.IsEnum)
             {
-                return DbType.Int32;
+                return DbTypeExtended.Int32;
             }
 
             // Nullable<T> ?
@@ -41,7 +42,7 @@ namespace YesSql.Provider
                 }
             }
 
-            return DbType.Object;
+            return DbTypeExtended.Object;
         }
 
         public virtual object TryConvert(object source)
@@ -204,7 +205,7 @@ namespace YesSql.Provider
             return SingleQuoteString + value.Replace(SingleQuoteString, DoubleSingleQuoteString) + SingleQuoteString;
         }
 
-        public abstract string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale);
+        public abstract string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale);
 
         public virtual string GetSqlValue(object value)
         {
@@ -236,6 +237,11 @@ namespace YesSql.Provider
                 case TypeCode.DateTime:
                     return string.Concat("'", Convert.ToString(value, CultureInfo.InvariantCulture), "'");
                 default: break;
+            }
+
+            if (value.GetType().IsAssignableTo(typeof(NetTopologySuite.Geometries.Geometry)))
+            {
+                return new WKTWriter().Write(value as Geometry);
             }
 
             return "null";

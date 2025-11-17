@@ -16,6 +16,8 @@ namespace YesSql.Serialization
             };
             _options.Converters.Add(UtcDateTimeJsonConverter.Instance);
             _options.Converters.Add(DynamicJsonConverter.Instance);
+            _options.Converters.Add(GeometryJsonConverter.Instance);
+
         }
 
         public DefaultContentSerializer(JsonSerializerOptions options)

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Globalization;
 using System.Text;
 using YesSql.Sql;
@@ -10,76 +9,76 @@ namespace YesSql.Provider.MySql
 {
     public sealed class MySqlDialect : BaseDialect
     {
-        private static readonly Dictionary<DbType, string> _columnTypes = new Dictionary<DbType, string>
+        private static readonly Dictionary<DbTypeExtended, string> _columnTypes = new Dictionary<DbTypeExtended, string>
         {
-            {DbType.Guid, "char(36)"},
-            {DbType.Binary, "varbinary(8000)"},
-            {DbType.Time, "time"},
-            {DbType.Date, "datetime"},
-            {DbType.DateTime, "datetime" },
-            {DbType.DateTime2, "datetime" },
-            {DbType.DateTimeOffset, "varchar(255)" },
-            {DbType.Boolean, "bit"},
-            {DbType.Byte, "tinyint unsigned"},
-            {DbType.SByte, "tinyint unsigned"},
-            {DbType.Decimal, "decimal({0}, {1})"},
-            {DbType.Double, "double"},
-            {DbType.Single, "float"},
-            {DbType.Int16, "smallint"},
-            {DbType.UInt16, "smallint unsigned"},
-            {DbType.Int32, "int"},
-            {DbType.UInt32, "int unsigned"},
-            {DbType.Int64, "bigint"},
-            {DbType.UInt64, "bigint unsigned"},
-            {DbType.AnsiStringFixedLength, "char"},
-            {DbType.AnsiString, "varchar(127)"},
-            {DbType.StringFixedLength, "char"},
-            {DbType.String, "varchar(255)"},
+            {DbTypeExtended.Guid, "char(36)"},
+            {DbTypeExtended.Binary, "varbinary(8000)"},
+            {DbTypeExtended.Time, "time"},
+            {DbTypeExtended.Date, "datetime"},
+            {DbTypeExtended.DateTime, "datetime" },
+            {DbTypeExtended.DateTime2, "datetime" },
+            {DbTypeExtended.DateTimeOffset, "varchar(255)" },
+            {DbTypeExtended.Boolean, "bit"},
+            {DbTypeExtended.Byte, "tinyint unsigned"},
+            {DbTypeExtended.SByte, "tinyint unsigned"},
+            {DbTypeExtended.Decimal, "decimal({0}, {1})"},
+            {DbTypeExtended.Double, "double"},
+            {DbTypeExtended.Single, "float"},
+            {DbTypeExtended.Int16, "smallint"},
+            {DbTypeExtended.UInt16, "smallint unsigned"},
+            {DbTypeExtended.Int32, "int"},
+            {DbTypeExtended.UInt32, "int unsigned"},
+            {DbTypeExtended.Int64, "bigint"},
+            {DbTypeExtended.UInt64, "bigint unsigned"},
+            {DbTypeExtended.AnsiStringFixedLength, "char"},
+            {DbTypeExtended.AnsiString, "varchar(127)"},
+            {DbTypeExtended.StringFixedLength, "char"},
+            {DbTypeExtended.String, "varchar(255)"},
         };
 
         static MySqlDialect()
         {
-            _propertyTypes = new Dictionary<Type, DbType>()
+            _propertyTypes = new Dictionary<Type, DbTypeExtended>()
             {
-                { typeof(object), DbType.Binary },
-                { typeof(byte[]), DbType.Binary },
-                { typeof(string), DbType.String },
-                { typeof(char), DbType.StringFixedLength },
-                { typeof(bool), DbType.Boolean },
-                { typeof(byte), DbType.Byte },
-                { typeof(sbyte), DbType.SByte }, // not supported
-                { typeof(short), DbType.Int16 },
-                { typeof(ushort), DbType.UInt16 }, // not supported
-                { typeof(int), DbType.Int32 },
-                { typeof(uint), DbType.UInt32 },
-                { typeof(long), DbType.Int64 },
-                { typeof(ulong), DbType.UInt64 },
-                { typeof(float), DbType.Single },
-                { typeof(double), DbType.Double },
-                { typeof(decimal), DbType.Decimal },
-                { typeof(DateTime), DbType.DateTime },
-                { typeof(DateTimeOffset), DbType.DateTimeOffset },
-                { typeof(Guid), DbType.Guid },
-                { typeof(TimeSpan), DbType.Int64 },
+                { typeof(object), DbTypeExtended.Binary },
+                { typeof(byte[]), DbTypeExtended.Binary },
+                { typeof(string), DbTypeExtended.String },
+                { typeof(char), DbTypeExtended.StringFixedLength },
+                { typeof(bool), DbTypeExtended.Boolean },
+                { typeof(byte), DbTypeExtended.Byte },
+                { typeof(sbyte), DbTypeExtended.SByte }, // not supported
+                { typeof(short), DbTypeExtended.Int16 },
+                { typeof(ushort), DbTypeExtended.UInt16 }, // not supported
+                { typeof(int), DbTypeExtended.Int32 },
+                { typeof(uint), DbTypeExtended.UInt32 },
+                { typeof(long), DbTypeExtended.Int64 },
+                { typeof(ulong), DbTypeExtended.UInt64 },
+                { typeof(float), DbTypeExtended.Single },
+                { typeof(double), DbTypeExtended.Double },
+                { typeof(decimal), DbTypeExtended.Decimal },
+                { typeof(DateTime), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid), DbTypeExtended.Guid },
+                { typeof(TimeSpan), DbTypeExtended.Int64 },
 
                 // Nullable types to prevent extra reflection on common ones
-                { typeof(char?), DbType.StringFixedLength },
-                { typeof(bool?), DbType.Boolean },
-                { typeof(byte?), DbType.Byte },
-                { typeof(sbyte?), DbType.Int16 },
-                { typeof(short?), DbType.Int16 },
-                { typeof(ushort?), DbType.UInt16 },
-                { typeof(int?), DbType.Int32 },
-                { typeof(uint?), DbType.UInt32 },
-                { typeof(long?), DbType.Int64 },
-                { typeof(ulong?), DbType.UInt64 },
-                { typeof(float?), DbType.Single },
-                { typeof(double?), DbType.Double },
-                { typeof(decimal?), DbType.Decimal },
-                { typeof(DateTime?), DbType.DateTime },
-                { typeof(DateTimeOffset?), DbType.DateTimeOffset },
-                { typeof(Guid?), DbType.Guid },
-                { typeof(TimeSpan?), DbType.Int64 }
+                { typeof(char?), DbTypeExtended.StringFixedLength },
+                { typeof(bool?), DbTypeExtended.Boolean },
+                { typeof(byte?), DbTypeExtended.Byte },
+                { typeof(sbyte?), DbTypeExtended.Int16 },
+                { typeof(short?), DbTypeExtended.Int16 },
+                { typeof(ushort?), DbTypeExtended.UInt16 },
+                { typeof(int?), DbTypeExtended.Int32 },
+                { typeof(uint?), DbTypeExtended.UInt32 },
+                { typeof(long?), DbTypeExtended.Int64 },
+                { typeof(ulong?), DbTypeExtended.UInt64 },
+                { typeof(float?), DbTypeExtended.Single },
+                { typeof(double?), DbTypeExtended.Double },
+                { typeof(decimal?), DbTypeExtended.Decimal },
+                { typeof(DateTime?), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset?), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid?), DbTypeExtended.Guid },
+                { typeof(TimeSpan?), DbTypeExtended.Int64 }
             };
         }
 
@@ -98,11 +97,11 @@ namespace YesSql.Provider.MySql
         public override string RandomOrderByClause => "rand()";
         public override bool SupportsIfExistsBeforeTableName => true;
 
-        public override string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale)
+        public override string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale)
         {
             if (length.HasValue)
             {
-                if (dbType == DbType.Binary)
+                if (dbType == DbTypeExtended.Binary)
                 {
                     if (length < 256)
                     {
@@ -124,14 +123,14 @@ namespace YesSql.Provider.MySql
 
                 if (length.Value > 4000)
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         // Mysql uses up to 4 bytes per Unicode char depends on Encoding, so 65536/4 and 16MB/4 make sense
                         return length.Value >= 16384 ?
                             length.Value >= 4194304 ? "LONGTEXT" : "MEDIUMTEXT" : "TEXT";
                     }
 
-                    if (dbType == DbType.AnsiString)
+                    if (dbType == DbTypeExtended.AnsiString)
                     {
                         // Mysql uses up to 4 bytes per Unicode char depends on Encoding, so 65536/4 and 16MB/4 make sense
                         return length.Value >= 16384 ?
@@ -140,12 +139,12 @@ namespace YesSql.Provider.MySql
                 }
                 else
                 {
-                    if (dbType == DbType.String)
+                    if (dbType == DbTypeExtended.String)
                     {
                         return "varchar(" + length + ")";
                     }
 
-                    if (dbType == DbType.AnsiString)
+                    if (dbType == DbTypeExtended.AnsiString)
                     {
                         return "varchar(" + length + ")";
                     }
@@ -154,7 +153,7 @@ namespace YesSql.Provider.MySql
 
             if (_columnTypes.TryGetValue(dbType, out string value))
             {
-                if (dbType == DbType.Decimal)
+                if (dbType == DbTypeExtended.Decimal)
                 {
                     value = string.Format(value, precision ?? DefaultDecimalPrecision, scale ?? DefaultDecimalScale);
                 }
@@ -187,7 +186,7 @@ namespace YesSql.Provider.MySql
             }
 
             return name;
-        }        
+        }
 
         public override string GetDropForeignKeyConstraintString(string name)
         {

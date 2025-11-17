@@ -1,4 +1,5 @@
 using Dapper;
+using NetTopologySuite.Geometries;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -102,6 +103,8 @@ namespace YesSql.Tests
             await builder.DropMapIndexTableAsync<PublishedArticle>();
             await builder.DropMapIndexTableAsync<PropertyIndex>();
             await builder.DropReduceIndexTableAsync<UserByRoleNameIndex>();
+
+            await builder.DropMapIndexTableAsync<PlaceIndex>();
 
             await builder.DropMapIndexTableAsync<PersonByName>("Col1");
             await builder.DropMapIndexTableAsync<PersonByNameCol>("Col1");
@@ -284,6 +287,11 @@ namespace YesSql.Tests
                 .Column<byte[]>(nameof(Binary.Content4), c => c.WithLength(1))
             );
 
+            await builder.CreateMapIndexTableAsync<PlaceIndex>(column => column
+                .Column<string>(nameof(PlaceIndex.Name), c => c.WithLength(255))
+                .Column<Point>(nameof(PlaceIndex.Point), c => c.WithLength(255))
+            ); 
+        
             await builder.CreateMapIndexTableAsync<TypesIndex>(column => column
                 .Column<bool>(nameof(TypesIndex.ValueBool))
                 //.Column<char>(nameof(TypesIndex.ValueChar))
@@ -6113,7 +6121,7 @@ namespace YesSql.Tests
         {
             var expected = string.Format(DecimalColumnDefinitionFormatString, precision ?? _store.Configuration.SqlDialect.DefaultDecimalPrecision, scale ?? _store.Configuration.SqlDialect.DefaultDecimalScale);
 
-            var result = _store.Configuration.SqlDialect.GetTypeName(DbType.Decimal, null, precision, scale);
+            var result = _store.Configuration.SqlDialect.GetTypeName(DbTypeExtended.Decimal, null, precision, scale);
 
             Assert.Equal(expected, result);
         }
@@ -7381,5 +7389,32 @@ namespace YesSql.Tests
                 Assert.NotNull(index4);
             }
         }
+
+        #region SpatialTests
+
+
+
+        [Fact]
+        public async Task ShouldStoreGeographyInIndex()
+        {
+            _store.RegisterIndexes<PlaceIndexProvider>();
+
+            await using (var session = _store.CreateSession())
+            {
+                var bill = new Place { Name = "Bill", Point = new NetTopologySuite.Geometries.Point(54, -0.7, 0) };
+                await session.SaveAsync(bill);
+
+                await session.SaveChangesAsync();
+            }
+
+            await using (var session = _store.CreateSession())
+            {
+                var place = await session.QueryIndex<PlaceIndex>().FirstOrDefaultAsync();
+
+                Assert.NotNull(place);
+            }
+        }
+
+        #endregion
     }
 }

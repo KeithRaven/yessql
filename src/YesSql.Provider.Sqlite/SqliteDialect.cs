@@ -1,84 +1,83 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using YesSql.Sql;
 
 namespace YesSql.Provider.Sqlite
 {
     public sealed class SqliteDialect : BaseDialect
     {
-        private static readonly Dictionary<DbType, string> _columnTypes = new Dictionary<DbType, string>
+        private static readonly Dictionary<DbTypeExtended, string> _columnTypes = new Dictionary<DbTypeExtended, string>
         {
-            { DbType.Binary, "BLOB" },
-            { DbType.Byte, "TINYINT" },
-            { DbType.Int16, "SMALLINT" },
-            { DbType.Int32, "INT" },
-            { DbType.Int64, "BIGINT" },
-            { DbType.SByte, "INTEGER" },
-            { DbType.UInt16, "INTEGER" },
-            { DbType.UInt32, "INTEGER" },
-            { DbType.UInt64, "INTEGER" },
-            { DbType.Currency, "NUMERIC" },
-            { DbType.Decimal, "NUMERIC" },
-            { DbType.Double, "DOUBLE" },
-            { DbType.Single, "DOUBLE" },
-            { DbType.VarNumeric, "NUMERIC" },
-            { DbType.AnsiString, "TEXT COLLATE NOCASE" },
-            { DbType.String, "TEXT COLLATE NOCASE" },
-            { DbType.AnsiStringFixedLength, "TEXT COLLATE NOCASE" },
-            { DbType.StringFixedLength, "TEXT COLLATE NOCASE" },
-            { DbType.Date, "DATE" },
-            { DbType.DateTime, "DATETIME" },
-            { DbType.DateTime2, "DATETIME" },
-            { DbType.DateTimeOffset, "TEXT" },
-            { DbType.Time, "TIME" }, 
-            { DbType.Boolean, "BOOL" },
-            { DbType.Guid, "UNIQUEIDENTIFIER" }
+            { DbTypeExtended.Binary, "BLOB" },
+            { DbTypeExtended.Byte, "TINYINT" },
+            { DbTypeExtended.Int16, "SMALLINT" },
+            { DbTypeExtended.Int32, "INT" },
+            { DbTypeExtended.Int64, "BIGINT" },
+            { DbTypeExtended.SByte, "INTEGER" },
+            { DbTypeExtended.UInt16, "INTEGER" },
+            { DbTypeExtended.UInt32, "INTEGER" },
+            { DbTypeExtended.UInt64, "INTEGER" },
+            { DbTypeExtended.Currency, "NUMERIC" },
+            { DbTypeExtended.Decimal, "NUMERIC" },
+            { DbTypeExtended.Double, "DOUBLE" },
+            { DbTypeExtended.Single, "DOUBLE" },
+            { DbTypeExtended.VarNumeric, "NUMERIC" },
+            { DbTypeExtended.AnsiString, "TEXT COLLATE NOCASE" },
+            { DbTypeExtended.String, "TEXT COLLATE NOCASE" },
+            { DbTypeExtended.AnsiStringFixedLength, "TEXT COLLATE NOCASE" },
+            { DbTypeExtended.StringFixedLength, "TEXT COLLATE NOCASE" },
+            { DbTypeExtended.Date, "DATE" },
+            { DbTypeExtended.DateTime, "DATETIME" },
+            { DbTypeExtended.DateTime2, "DATETIME" },
+            { DbTypeExtended.DateTimeOffset, "TEXT" },
+            { DbTypeExtended.Time, "TIME" },
+            { DbTypeExtended.Boolean, "BOOL" },
+            { DbTypeExtended.Guid, "UNIQUEIDENTIFIER" }
         };
 
         static SqliteDialect()
         {
-            _propertyTypes = new Dictionary<Type, DbType>()
+            _propertyTypes = new Dictionary<Type, DbTypeExtended>()
             {
-                { typeof(object), DbType.Binary },
-                { typeof(byte[]), DbType.Binary },
-                { typeof(string), DbType.String },
-                { typeof(char), DbType.StringFixedLength },
-                { typeof(bool), DbType.Boolean },
-                { typeof(byte), DbType.Byte },
-                { typeof(sbyte), DbType.SByte }, // not supported
-                { typeof(short), DbType.Int16 },
-                { typeof(ushort), DbType.UInt16 }, // not supported
-                { typeof(int), DbType.Int32 },
-                { typeof(uint), DbType.UInt32 },
-                { typeof(long), DbType.Int64 },
-                { typeof(ulong), DbType.UInt64 },
-                { typeof(float), DbType.Single },
-                { typeof(double), DbType.Double },
-                { typeof(decimal), DbType.Decimal },
-                { typeof(DateTime), DbType.DateTime },
-                { typeof(DateTimeOffset), DbType.DateTimeOffset },
-                { typeof(Guid), DbType.Guid },
-                { typeof(TimeSpan), DbType.Time },
+                { typeof(object), DbTypeExtended.Binary },
+                { typeof(byte[]), DbTypeExtended.Binary },
+                { typeof(string), DbTypeExtended.String },
+                { typeof(char), DbTypeExtended.StringFixedLength },
+                { typeof(bool), DbTypeExtended.Boolean },
+                { typeof(byte), DbTypeExtended.Byte },
+                { typeof(sbyte), DbTypeExtended.SByte }, // not supported
+                { typeof(short), DbTypeExtended.Int16 },
+                { typeof(ushort), DbTypeExtended.UInt16 }, // not supported
+                { typeof(int), DbTypeExtended.Int32 },
+                { typeof(uint), DbTypeExtended.UInt32 },
+                { typeof(long), DbTypeExtended.Int64 },
+                { typeof(ulong), DbTypeExtended.UInt64 },
+                { typeof(float), DbTypeExtended.Single },
+                { typeof(double), DbTypeExtended.Double },
+                { typeof(decimal), DbTypeExtended.Decimal },
+                { typeof(DateTime), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid), DbTypeExtended.Guid },
+                { typeof(TimeSpan), DbTypeExtended.Time },
 
                 // Nullable types to prevent extra reflection on common ones
-                { typeof(char?), DbType.StringFixedLength },
-                { typeof(bool?), DbType.Boolean },
-                { typeof(byte?), DbType.Byte },
-                { typeof(sbyte?), DbType.Int16 },
-                { typeof(short?), DbType.Int16 },
-                { typeof(ushort?), DbType.UInt16 },
-                { typeof(int?), DbType.Int32 },
-                { typeof(uint?), DbType.UInt32 },
-                { typeof(long?), DbType.Int64 },
-                { typeof(ulong?), DbType.UInt64 },
-                { typeof(float?), DbType.Single },
-                { typeof(double?), DbType.Double },
-                { typeof(decimal?), DbType.Decimal },
-                { typeof(DateTime?), DbType.DateTime },
-                { typeof(DateTimeOffset?), DbType.DateTimeOffset },
-                { typeof(Guid?), DbType.Guid },
-                { typeof(TimeSpan?), DbType.Time }
+                { typeof(char?), DbTypeExtended.StringFixedLength },
+                { typeof(bool?), DbTypeExtended.Boolean },
+                { typeof(byte?), DbTypeExtended.Byte },
+                { typeof(sbyte?), DbTypeExtended.Int16 },
+                { typeof(short?), DbTypeExtended.Int16 },
+                { typeof(ushort?), DbTypeExtended.UInt16 },
+                { typeof(int?), DbTypeExtended.Int32 },
+                { typeof(uint?), DbTypeExtended.UInt32 },
+                { typeof(long?), DbTypeExtended.Int64 },
+                { typeof(ulong?), DbTypeExtended.UInt64 },
+                { typeof(float?), DbTypeExtended.Single },
+                { typeof(double?), DbTypeExtended.Double },
+                { typeof(decimal?), DbTypeExtended.Decimal },
+                { typeof(DateTime?), DbTypeExtended.DateTime },
+                { typeof(DateTimeOffset?), DbTypeExtended.DateTimeOffset },
+                { typeof(Guid?), DbTypeExtended.Guid },
+                { typeof(TimeSpan?), DbTypeExtended.Time }
             };
         }
 
@@ -110,7 +109,7 @@ namespace YesSql.Provider.Sqlite
 
         public override byte DefaultDecimalScale => 5;
 
-        public override string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale)
+        public override string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale)
         {
             if (_columnTypes.TryGetValue(dbType, out var value))
             {

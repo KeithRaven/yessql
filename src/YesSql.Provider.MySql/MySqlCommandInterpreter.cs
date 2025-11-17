@@ -26,7 +26,7 @@ namespace YesSql.Provider.MySql
             var dbType = _dialect.ToDbType(command.DbType);
 
             // type
-            if (dbType != DbType.Object)
+            if (dbType != DbTypeExtended.Object)
             {
                 builder.Append(_dialect.GetTypeName(dbType, command.Length, command.Precision, command.Scale));
             }

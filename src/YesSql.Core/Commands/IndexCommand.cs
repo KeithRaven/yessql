@@ -48,6 +48,21 @@ namespace YesSql.Commands
             UpdatesList.Clear();
         }
 
+        public static TTarget ConvertEnum<TSource, TTarget>(TSource source, TTarget defaultValue)
+     where TSource : Enum
+     where TTarget : Enum
+        {
+            int value = (int)(object)source; // Cast source to int
+            if (Enum.IsDefined(typeof(TTarget), value))
+            {
+                return (TTarget)(object)value; // Cast back to target enum
+            }
+
+            return defaultValue;
+
+            // throw new InvalidCastException($"Cannot cast {source} to {typeof(TTarget).Name}");
+        }
+
         protected static void GetProperties(DbCommand command, object item, string suffix, ISqlDialect dialect)
         {
             var type = item.GetType();
@@ -61,7 +76,7 @@ namespace YesSql.Commands
                 var parameter = command.CreateParameter();
                 parameter.ParameterName = property.Name + suffix;
                 parameter.Value = dialect.TryConvert(value) ?? DBNull.Value;
-                parameter.DbType = dialect.ToDbType(property.PropertyType);
+                parameter.DbType = ConvertEnum<DbTypeExtended, DbType>(dialect.ToDbType(property.PropertyType), DbType.String);
                 command.Parameters.Add(parameter);
             }
         }

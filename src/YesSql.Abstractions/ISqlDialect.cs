@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using System.Text;
 
 namespace YesSql
@@ -21,7 +20,7 @@ namespace YesSql
         /// <summary>
         /// Returns the DbType that a type is mapped to for this dialect.
         /// </summary>
-        DbType ToDbType(Type type);
+        DbTypeExtended ToDbType(Type type);
 
         object TryConvert(object source);
 
@@ -118,7 +117,7 @@ namespace YesSql
         /// <summary>
         /// Gets the type name SQL statement.
         /// </summary>
-        string GetTypeName(DbType dbType, int? length, byte? precision, byte? scale);
+        string GetTypeName(DbTypeExtended dbType, int? length, byte? precision, byte? scale);
 
         /// <summary>
         /// Gets sql value.
