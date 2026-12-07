@@ -97,6 +97,7 @@ namespace YesSql.Provider.SqlServer
             Methods.Add("now", new TemplateFunction("getUtcDate()"));
 
             AddTypeHandler<Point, string>(x => new WKTWriter().Write(x));
+            AddTypeHandler<Polygon, string>(x => new WKTWriter().Write(x));
             // These are not necessary since SQL Server 2008 
             //Methods.Add("day", new TemplateFunction("datepart(day, {0})"));
             //Methods.Add("month", new TemplateFunction("datepart(month, {0})"));
